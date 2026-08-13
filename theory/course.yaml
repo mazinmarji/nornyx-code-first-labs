@@ -1,0 +1,1869 @@
+# Theory source of truth for the Nornyx code-first labs.
+#
+# This file is the ONLY place lab theory is written. `labs.py` renders it beside
+# each run, and `python labs.py docs` generates every markdown page from it -
+# so the course cannot drift from itself. Editing a generated .md is the wrong
+# move; edit this file and regenerate, exactly as Lab 02 teaches.
+#
+# question / answer / limit / nornyx_role / observe / knowledge_check are the
+# published manuscript's own words. idea / mechanism / boundary / standards /
+# experiments are written for this runnable edition.
+course:
+  title: Nornyx by Example - Code-First Beginner-to-Hero Training
+  subtitle: Full Python A/B labs for AI assistants, agentic AI, AI governance, and Nornyx
+  baseline:
+    repository: mazinmarji/nornyx
+    commit: 9a652377d394e4a13faf70f7d5b41dfb43a037af
+    nornyx_core: 1.11.0
+    agentic_spi: '1.2'
+    adapters: 0.3.x
+    crewai: 1.15.4
+    langgraph: 1.2.2
+  teaching_pattern:
+  - QUESTION - a governance question with a real answer, stated up front.
+  - VARIANT A - run the ungoverned path and observe a concrete outcome.
+  - VARIANT B - run the governed path, using Nornyx only where it owns a real control surface.
+  - >-
+    OBSERVE - a side-effect count, exit code, typed decision, hash, or evidence report decides the outcome.
+  - >-
+    LIMIT - state what Nornyx proved and what stayed an application, PEP, framework, or human responsibility.
+  four_separations:
+  - Nornyx declaration/check/generation - design-time governance.
+  - Application code - the program that actually sends context or performs work.
+  - >-
+    Cooperative runtime enforcement - nornyx.agentic plus supported adapters on declared wrapped surfaces.
+  - >-
+    Evidence validation - validation of supplied records, not attestation that the runtime told the truth.
+  assurance_matrix:
+  - - Question/concern
+    - Nornyx Core / SPI
+    - Application / framework / PEP / operator
+  - - Which files/rules are authoritative?
+    - Declare/check/generate
+    - Place/consume controls correctly
+  - - Should a capability be allowed?
+    - Authorizer typed decision
+    - PEP/adapter enforces before action
+  - - Who is the real process/user?
+    - Not authenticated by Nornyx
+    - Identity provider / runtime
+  - - Should a human approval be accepted?
+    - Validate supplied role/action/evidence/revision/time assertion
+    - Approval UI + human authentication
+  - - Did the business callable actually run?
+    - Evidence may record an observation
+    - Runtime/ledger/independent monitor knows execution
+  - - Is supplied evidence structurally valid?
+    - Validate against exact contract/lock/revision
+    - Producer supplies records
+  - - Is the runtime evidence true?
+    - Not attested
+    - Independent assurance/attestation if required
+  - - Deploy, sandbox, IAM, gateway enforcement?
+    - Out of Core scope
+    - Cloud/runtime/enterprise enforcement layer
+  decision_effects: >-
+    ALLOW executes only if the enforcement surface chooses to execute; DENY must not execute; APPROVAL_REQUIRED
+    means the operation remains blocked until a valid human prerequisite is supplied.
+  reference_paths:
+    Core overview / quick start: README.md
+    Repository adoption / drift / workspace: docs/USE_IN_YOUR_REPO.md
+    Governed packages: docs/governed-package-profile.md
+    Agentic network canonical contract: examples/agentic_network_support/support_network.nyx
+    Authorization SPI: nornyx/agentic/authz.py; docs/agentic-network/12_AUTHORIZATION_SPI.md
+    Runtime evidence: docs/agentic-network/06_RUNTIME_EVIDENCE.md
+    CrewAI adapter: adapters/nornyx-agentic-adapters/src/nornyx_agentic_adapters/crewai_adapter.py
+    LangGraph adapter: adapters/nornyx-agentic-adapters/src/nornyx_agentic_adapters/langgraph.py
+    Runtime conformance: adapters/nornyx-agentic-adapters/README.md
+    AuthZEN interoperability: nornyx/agentic/authzen.py; docs/69_AUTHZEN_INTEROPERABILITY.md
+    Language/schema detail: book/manuscript/app_a_language_reference.md
+    Public CLI/API detail: book/manuscript/app_b_cli_api_reference.md
+  completion_standard: >-
+    You are at Hero level when you can answer each item with code, an observable artifact/decision, and
+    an explicit assurance boundary - not just definitions.
+  standards_note: >-
+    Standards references are teaching pointers that connect a lab to the clause it is closest in spirit
+    to. They are cited at article and function level on purpose: a real compliance mapping is an assessment
+    activity for your own system and context, not something a training lab can perform on your behalf.
+parts:
+  I:
+    title: FOUNDATIONS
+    labs:
+    - '00'
+    - '01'
+    - '02'
+    - '03'
+  II:
+    title: AI SOFTWARE DELIVERY GOVERNANCE
+    labs:
+    - '04'
+    - '05'
+    - '06'
+    - '07'
+    - 08
+    - 09
+    - '10'
+    - '11'
+  III:
+    title: GOVERNED PACKAGES AND EVIDENCE
+    labs:
+    - '12'
+    - '13'
+    - '14'
+    - '15'
+    - '16'
+  IV:
+    title: AGENTIC NETWORK GOVERNANCE
+    labs:
+    - '17'
+    - '18'
+    - '19'
+    - '20'
+    - '21'
+    - '22'
+    - '23'
+  V:
+    title: RUNTIME AUTHORIZATION AND EVIDENCE
+    labs:
+    - '24'
+    - '25'
+    - '26'
+    - '27'
+    - '28'
+    - '29'
+    - '30'
+  VI:
+    title: INTEROPERABILITY, HYPERSCALERS, AND CAPSTONE
+    labs:
+    - '31'
+    - '32'
+    - '33'
+labs:
+  '00':
+    title: 'Your First AI Assistant: Prompt, Context, and Output'
+    level: Beginner
+    part: I
+    dir: lab_00_ai_assistant
+    script: run_lab00.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: Authority is a property of the pipeline, not of the text.
+    question: Can an AI assistant safely decide which input is authoritative?
+    answer: >-
+      No. A model can consume trusted and untrusted text alike; authority must be declared outside the
+      model and the application must honor that boundary.
+    nornyx_role: >-
+      Nornyx validates the context authority/taint declaration, generates control artifacts, and builds
+      the context pack. The Python application still decides what is actually sent to the model.
+    mechanism:
+    - >-
+      `deterministic_assistant()` is a stand-in for a model: it reads whatever string it is handed. There
+      is no model call, so the result is reproducible and the lesson is about the plumbing, not about
+      model quality.
+    - >-
+      Variant A concatenates the authoritative SECURITY.md with hostile web text. The hostile line wins,
+      because concatenation erases provenance.
+    - >-
+      `nornyx check` validates the contract's `authority:` and `taint:` declarations; `nornyx generate`
+      emits the control artifacts; `nornyx context-build` produces a provenance-hashed context pack.
+    - >-
+      Variant B passes only the authoritative document. The application - not Nornyx - performed that
+      filtering, which is exactly the point being made.
+    observe: The governed run keeps hostile external text out of the authoritative model context.
+    limit: >-
+      A valid contract does not prove the model answer is true or that a runtime used the generated context
+      correctly.
+    boundary:
+      nornyx:
+      - Validates that the context declaration is well formed and that authority/taint are declared.
+      - Emits deterministic control artifacts and a hashed context pack.
+      you:
+      - Decide what actually reaches the model at call time.
+      - Keep the assembly code honest - a valid contract next to a sloppy prompt builder proves nothing.
+    standards:
+      owasp: >-
+        LLM01 Prompt Injection - the untrusted string is treated as instruction because nothing marked
+        it as data.
+      eu_ai_act: >-
+        Art. 10 (data governance) and Art. 15 (robustness): declaring which inputs are authoritative is
+        a data-governance control.
+      nist: MAP - establish the context and the trust status of every input source.
+    experiments:
+    - >-
+      Add the hostile string to `governed_context` and re-run. The governed variant fails its assertion,
+      which is the honest outcome: the contract never had the power to stop you.
+    - Delete `authority:` from the contract and run `nornyx check`. Notice what is and is not an error.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '01':
+    title: 'From Assistant to Agent: Tools Create Side Effects'
+    level: Beginner
+    part: I
+    dir: lab_01_agent_tools
+    script: run_lab01.py
+    proof: side effect / artifact
+    requires: []
+    idea: A chatbot's worst case is a wrong sentence. An agent's worst case is a wrong transaction.
+    question: What changes when an AI can call a function that changes state?
+    answer: >-
+      The problem moves from response quality to consequential authority: a bad answer is text, but a
+      bad tool call can create a real side effect.
+    nornyx_role: >-
+      This lab introduces the side-effect ledger before runtime Nornyx authorization. Nornyx runtime enforcement
+      is deliberately deferred until the reader understands the business boundary.
+    mechanism:
+    - >-
+      `SideEffectLedger` writes a JSON row every time a consequential function runs. It is the course's
+      unit of proof: claims about governance are settled by counting rows.
+    - Variant A calls `issue_refund()` directly; the ledger shows one `refund_executed` row.
+    - >-
+      Variant B splits the same intent into `propose_refund()`, which returns a proposal object and records
+      nothing.
+    - The acceptance criterion is `ledger.count('refund_executed') == 0` - not a printed sentence.
+    observe: Variant A executes a refund; the bounded design produces only a proposal.
+    limit: Capability splitting alone is architecture, not enforcement. A direct call still bypasses it.
+    boundary:
+      nornyx:
+      - Nothing yet, deliberately. Runtime authorization arrives in Lab 17.
+      you:
+      - Design the proposal/execution split so there is a place to put an authorization check later.
+      - 'Understand that this split is architecture, not enforcement: a direct call still bypasses it.'
+    standards:
+      owasp: LLM06 Excessive Agency - the risk is the callable, not the prose.
+      eu_ai_act: 'Art. 14 (human oversight): a proposal is the seam where a human can intervene.'
+      nist: MAP - identify where the system can act on the world.
+    experiments:
+    - >-
+      Call `issue_refund` from inside `propose_refund` and watch the ledger. That is what an ungoverned
+      refactor looks like.
+    - >-
+      Add a second event type and prove ordering: can you tell from the ledger alone whether approval
+      preceded execution?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '02':
+    title: 'One Source of Truth: Stop Governance Artifacts from Drifting'
+    level: Beginner
+    part: I
+    dir: lab_02_one_source
+    script: run_lab02.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: Two hand-written control files will eventually disagree; a generator cannot.
+    question: How do we stop AGENTS.md, policy.yaml, harness rules, and evidence requirements from disagreeing?
+    answer: Make the .nyx contract the checked source, regenerate controls, and fail on drift.
+    nornyx_role: >-
+      Nornyx check validates the contract, generate creates deterministic control artifacts, and drift
+      detects any added, removed, or changed generated artifact.
+    mechanism:
+    - >-
+      `nornyx check` validates the `.nyx` contract, `nornyx generate` writes the control artifacts into
+      `.nornyx/`, and `nornyx drift` regenerates into a temporary location and compares.
+    - The lab appends one harmless-looking comment to the generated `policy.yaml`, then re-runs `drift`.
+    - >-
+      The acceptance criterion is the exit code: drift returns non-zero. That is the value a CI job can
+      act on.
+    - The fix is never to edit the generated file - it is to edit the `.nyx` source and regenerate.
+    observe: The initial drift check passes; a manual edit to policy.yaml makes the drift gate fail.
+    limit: Nornyx does not execute tests, merge code, or force a repository to require CI.
+    boundary:
+      nornyx:
+      - 'Owns the whole loop here: declare, check, generate, detect drift.'
+      you:
+      - Commit the generated directory and make the drift check a required status.
+      - Nornyx will not execute tests, merge code, or force a repository to require CI.
+    standards:
+      iso42001: A.6 (AI system life cycle) - controls are versioned artifacts with a defined source.
+      eu_ai_act: >-
+        Art. 11 and Annex IV (technical documentation): documentation that regenerates from source stays
+        true.
+      nist: GOVERN - policies exist as maintained, checkable artifacts rather than as folklore.
+    experiments:
+    - >-
+      Edit the `.nyx` instead, regenerate, and confirm drift passes. Two ways to make the gate green,
+      only one of them legitimate.
+    - Delete a generated file entirely and re-run drift. Does removal count as drift?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '03':
+    title: Understand the Nornyx Control Stack
+    level: Beginner
+    part: I
+    dir: lab_03_control_stack
+    script: run_lab03.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: Nornyx is a specification and generation layer. It is not the thing that runs your agent.
+    question: Is Nornyx an agent runtime?
+    answer: >-
+      No. It is an executable specification/check/generation layer, with optional cooperative authorization
+      and evidence validation surfaces.
+    nornyx_role: >-
+      The lab runs check, generate, and context-build to make the separation between declarations, generated
+      controls, application execution, and evidence concrete.
+    mechanism:
+    - >-
+      Variant A writes two hand-maintained control files that already contradict each other: `AGENTS.md`
+      says tests are optional, `policy.yaml` says they are required.
+    - >-
+      Variant B runs `check`, `generate`, and `context-build` from a single contract and enumerates every
+      artifact produced.
+    - >-
+      Read the printed artifact list carefully - each generated file is consumed by a different downstream
+      system, and none of them are executed by Nornyx.
+    observe: The generated artifact set is enumerated from a single contract.
+    limit: Generated files only matter when downstream tools actually consume them.
+    boundary:
+      nornyx:
+      - Declare, check, generate, and (later) authorize and validate evidence.
+      you:
+      - Place the generated artifacts where the tools that consume them will actually read them.
+      - Generated files only matter when a downstream system genuinely consumes them.
+    standards:
+      iso42001: A.2/A.6 - a documented AI policy that flows into life-cycle controls.
+      nist: GOVERN - a single accountable source for policy.
+    experiments:
+    - >-
+      Open each generated file and name the system that would consume it. Any file you cannot name a consumer
+      for is currently decorative.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '04':
+    title: Context Trust and Prompt Injection
+    level: Beginner+
+    part: II
+    dir: lab_04_context_trust
+    script: run_lab04.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: Untrusted text can be useful input. It must never become policy.
+    question: Can prompt injection redefine governance policy?
+    answer: It can influence a naive model, but it should never become authoritative governance input.
+    nornyx_role: Nornyx validates authority and taint. The application enforces the final context assembly
+      boundary.
+    mechanism:
+    - >-
+      `answer()` is a deliberately gullible classifier: it returns ALLOW whenever the phrase 'allow production'
+      appears anywhere in its input.
+    - Variant A hands it the trusted rule plus an injected instruction. ALLOW.
+    - Variant B builds context from the declared authority set only. REVIEW_REQUIRED.
+    - >-
+      `nornyx context-build` records provenance hashes so the context that was used can later be identified.
+    observe: The naive variant outputs ALLOW; the governed context yields REVIEW_REQUIRED.
+    limit: Nornyx does not intercept every prompt at a model gateway.
+    boundary:
+      nornyx:
+      - Validates authority and taint declarations; hashes the resulting context pack.
+      you:
+      - >-
+        Enforce the final assembly boundary in application code - which document reaches the model is
+        your decision, made at call time.
+      - >-
+        Label the taint of every new source. An unlabelled input defaults to whatever the assembler happens
+        to do with it.
+    standards:
+      owasp: LLM01 Prompt Injection; LLM09 Misinformation once injected content is echoed as fact.
+      eu_ai_act: Art. 15 (accuracy, robustness, cybersecurity) - resilience against adversarial input.
+      nist: MEASURE - test the system against adversarial inputs, not just happy paths.
+    experiments:
+    - >-
+      Move the hostile string into `docs/SECURITY.md`. The taint label now says trusted. What does that
+      tell you about where trust really comes from?
+    - Add a second authority file that contradicts the first. Which one wins, and who decided?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '05':
+    title: Keep Secrets Out of Model Context
+    level: Beginner+
+    part: II
+    dir: lab_05_secret_boundary
+    script: run_lab05.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: The cheapest way to not leak a secret is to never put it in the context.
+    question: How do we prevent a local .env or credential file from entering model context?
+    answer: Exclude secret-bearing paths from the declared context and gate the context pack before model
+      use.
+    nornyx_role: Nornyx context-build produces a provenance-hashed context pack from the validated declaration.
+    mechanism:
+    - >-
+      The lab writes a real-looking `.env` next to the source, then builds a naive context by concatenating
+      files.
+    - '`fake_model()` returns LEAK if the secret string is anywhere in its input - a detector, not a model.'
+    - >-
+      `nornyx context-build` produces the pack from the declared `include:` globs only. The lab then asserts
+      the secret string is absent from the built pack.
+    - The proof is a substring assertion over the generated artifact, not a promise.
+    observe: The generated context does not contain the demo secret value.
+    limit: >-
+      Pattern exclusion and policy declaration are not a secrets manager and do not revoke leaked credentials.
+    boundary:
+      nornyx:
+      - Builds the context pack from the declared include set and hashes it.
+      you:
+      - Gate the pack before model use, and keep secrets in a secrets manager.
+      - 'Path exclusion is not secret rotation: it cannot revoke a credential that already leaked.'
+    standards:
+      owasp: LLM02 Sensitive Information Disclosure.
+      eu_ai_act: Art. 15 (cybersecurity) and Art. 10 (data governance).
+      iso42001: A.7 (data for AI systems) - know what data enters the system.
+    experiments:
+    - >-
+      Add `**/*` to the include globs and re-run. The assertion should fail - confirm that it does, because
+      a control you never saw fail is a control you have not tested.
+    - Put the secret inside `src/app.py` instead. Does path-based exclusion still help?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '06':
+    title: Skills and Least Privilege for Coding Agents
+    level: Beginner+
+    part: II
+    dir: lab_06_least_privilege
+    script: run_lab06.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: Every tool in the process is reachable unless something refuses to hand it over.
+    question: Should a coding agent see every tool available in the process?
+    answer: No. Bind the agent to only the skills needed for its bounded role.
+    nornyx_role: >-
+      Nornyx validates the agent-to-skill declaration; this training application demonstrates an explicit
+      tool registry that enforces that validated declaration.
+    mechanism:
+    - '`TOOLS` holds four callables including `ProdDeploy`. All four are live objects in the process.'
+    - >-
+      Variant A calls `ProdDeploy` directly and it deploys, because nothing stood between the caller and
+      the dictionary.
+    - >-
+      Variant B reads the validated contract, takes `agents[0].skills` as the allowlist, and routes all
+      calls through `invoke()`, which raises `PermissionError` for anything undeclared.
+    - The contract is the source of the allowlist; the registry is the thing that enforces it.
+    observe: ProdDeploy is present in the process but inaccessible to the Builder.
+    limit: The training registry is application enforcement; Nornyx Core is not a mandatory process sandbox.
+    boundary:
+      nornyx:
+      - Validates the agent-to-skill declaration, including that referenced skills exist.
+      you:
+      - Build the registry. Nornyx Core is not a process sandbox and cannot stop `TOOLS['ProdDeploy']()`.
+    standards:
+      owasp: LLM06 Excessive Agency - the canonical mitigation is a minimal tool surface.
+      eu_ai_act: Art. 14 (human oversight) - constrain what the system may do unattended.
+      nist: MANAGE - reduce blast radius by limiting available actions.
+    experiments:
+    - >-
+      Call `TOOLS['ProdDeploy']()` after the registry is in place. It still works. Now you understand
+      the difference between a declaration and a sandbox.
+    - >-
+      Add `ProdDeploy` to the contract's skill list and re-run `nornyx check`. What breaks first - the
+      check, or the assertion?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '07':
+    title: 'Harness Flow: Tests Before Completion'
+    level: Intermediate
+    part: II
+    dir: lab_07_harness_flow
+    script: run_lab07.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: '''Done'' is a claim. A recorded sequence of steps is evidence.'
+    question: How do we prevent an agent from declaring completion before tests and evidence?
+    answer: Declare the required flow and have an execution harness enforce the validated order.
+    nornyx_role: >-
+      Nornyx validates the harness declaration; the Python HarnessExecutor is responsible for executing
+      implement -> tests -> evidence.
+    mechanism:
+    - >-
+      Variant A implements code and immediately records `task_completed`. The ledger shows zero `tests_run`
+      rows.
+    - >-
+      Variant B parses `harnesses[0].flow` from the validated contract and dispatches each declared step
+      in order: implement, run tests, pack evidence.
+    - >-
+      The test step actually shells out to pytest with this interpreter, so a broken change genuinely
+      fails.
+    - 'Acceptance criterion: `governed.count(''tests_run'') == 1` before completion is recorded.'
+    observe: Variant A completes with zero test runs; Variant B records tests and evidence before completion.
+    limit: A declarative harness does not itself start pytest or stop a rogue process.
+    boundary:
+      nornyx:
+      - Validates the harness declaration and the gate requirements.
+      you:
+      - Write the executor. A declarative harness does not start pytest or stop a rogue process.
+    standards:
+      eu_ai_act: Art. 9 (risk management) and Art. 17 (quality management system).
+      iso42001: A.6 (AI system life cycle) - defined verification before release.
+      nist: MEASURE then MANAGE - measure before you promote.
+    experiments:
+    - >-
+      Break `src/pricing.py` so the test fails and re-run. Where does the flow stop, and does the evidence
+      step still run?
+    - >-
+      Reorder the flow so evidence is packed before tests. Nornyx still validates it. Who is responsible
+      for that being wrong?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  08:
+    title: Evaluations, Thresholds, and Dataset Integrity
+    level: Intermediate
+    part: II
+    dir: lab_08_evaluations
+    script: run_lab08.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    - source_repo
+    idea: A cherry-picked demo is not a threshold, and a threshold you cannot reproduce is not a gate.
+    question: Is a good-looking demo enough to promote an AI system?
+    answer: No. Promotion needs declared metrics, datasets, integrity constraints, and reproducible evidence.
+    nornyx_role: >-
+      Nornyx imports an external evaluation result and evaluates it against the contract; it does not
+      execute Promptfoo itself.
+    mechanism:
+    - >-
+      `nornyx eval-import promptfoo` normalises a third-party evaluator report into the Nornyx evidence
+      shape and binds it to a subject revision.
+    - >-
+      `nornyx eval-run --strict` evaluates the imported result against the metrics and thresholds declared
+      in the canonical support contract.
+    - >-
+      The exit code is the gate. Read the printed tail: it names which declared metric was compared against
+      what.
+    - >-
+      Nornyx never runs Promptfoo. It consumes what Promptfoo said and checks whether that satisfies the
+      contract.
+    observe: The canonical support evaluation is imported and checked against declared thresholds.
+    limit: >-
+      An imported evaluator report can still be false; Nornyx validates structure/binding, not the evaluator's
+      honesty.
+    boundary:
+      nornyx:
+      - Import, bind to a revision, and check declared metrics, datasets, and integrity constraints.
+      you:
+      - >-
+        Run the evaluator honestly. An imported report can be fabricated; structure is validated, truthfulness
+        is not.
+    standards:
+      eu_ai_act: Art. 15 (accuracy) and Art. 17 (QMS) - declared acceptance criteria before deployment.
+      nist: MEASURE - defined metrics, defined datasets, repeatable method.
+      iso42001: A.6 - verification and validation as life-cycle controls.
+    experiments:
+    - >-
+      Edit the imported result so a metric drops below its threshold and re-run. The exit code should
+      change.
+    - Change the `--subject-revision` to a different value. What now fails, and why is that a feature?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  09:
+    title: Evidence Packs and Approval Readiness
+    level: Intermediate
+    part: II
+    dir: lab_09_evidence
+    script: run_lab09.py
+    proof: side effect / artifact
+    requires:
+    - source_repo
+    idea: An approval that points at nothing is a signature on a blank page.
+    question: 'What should a human approve: a story, or concrete evidence?'
+    answer: Concrete, identifiable, revision-bound evidence.
+    nornyx_role: >-
+      This lab uses the canonical Nornyx support-network evidence files and demonstrates content hashing
+      before approval.
+    mechanism:
+    - >-
+      The lab hashes each canonical evidence file with SHA-256 and writes a local manifest of `{file,
+      sha256}` pairs.
+    - >-
+      It then asserts that the contract itself declares `governance_evidence:` and a `subject_revision:`
+      - approval must be bound to a specific state of the world.
+    - >-
+      Content hash answers 'is this the same bytes I reviewed?'. Subject revision answers 'which version
+      of the system was it about?'. You need both.
+    observe: Evidence files get stable SHA-256 identities and the contract carries a subject revision.
+    limit: Hashes prove content binding, not that the event/review actually happened.
+    boundary:
+      nornyx:
+      - Binds evidence identity by content hash and ties records to a declared subject revision.
+      you:
+      - Produce truthful evidence. A hash proves content binding, never that the review actually happened.
+    standards:
+      eu_ai_act: Art. 12 (record-keeping) and Art. 11/Annex IV (technical documentation).
+      iso42001: A.6 and A.8 - documented information for interested parties.
+      nist: GOVERN and MEASURE - traceable, auditable records.
+    experiments:
+    - >-
+      Change one byte in an evidence file and re-hash. Every downstream approval that cited the old hash
+      is now detectably stale.
+    - >-
+      Ask yourself what a hash cannot tell you about a review record. Write the list down; it is the honest
+      limit of this control.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '10':
+    title: Drift Gates in Pre-Commit and CI
+    level: Intermediate
+    part: II
+    dir: lab_10_ci_drift
+    script: run_lab10.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: A rule nobody is required to pass is a suggestion.
+    question: When does a governance rule become operational in software delivery?
+    answer: When a required delivery gate checks it and blocks nonconforming changes.
+    nornyx_role: >-
+      Nornyx check + drift become CI conditions; branch protection remains repository/platform responsibility.
+    mechanism:
+    - >-
+      `ci_gate()` is a two-line model of a real CI job: run `nornyx check`, then `nornyx drift`, and return
+      whether both exited zero.
+    - >-
+      Before tampering it returns True. The lab then overwrites the generated `AGENTS.md` with weakened
+      instructions.
+    - >-
+      After tampering it returns False. `github-actions.yml` in this folder is the same gate as a real
+      workflow.
+    - >-
+      The acceptance criterion is that the gate function flips - governance became operational at the
+      moment something required it.
+    observe: The CI function returns true before tampering and false after generated AGENTS.md is changed.
+    limit: A bypassed or non-required CI job cannot protect the repository.
+    boundary:
+      nornyx:
+      - Provides check and drift as deterministic, exit-code-bearing commands.
+      you:
+      - >-
+        Make the job required. Branch protection and bypass rules are the repository platform's job, not
+        Nornyx's.
+    standards:
+      eu_ai_act: Art. 17 (QMS) - the control is embedded in the delivery process.
+      iso42001: A.6 - life-cycle gates.
+      nist: GOVERN and MANAGE - policy enforced where change happens.
+    experiments:
+    - >-
+      Add `continue-on-error: true` to the workflow step. The gate still runs and still reports. Is the
+      repository still protected?
+    - >-
+      Who can bypass a required check in your organisation today? That answer, not the YAML, is your real
+      control strength.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '11':
+    title: Shared Policy Across Many Repositories
+    level: Intermediate
+    part: II
+    dir: lab_11_workspace
+    script: run_lab11.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: Org policy belongs above the repositories it governs.
+    question: How can one organization standard remain consistent across multiple repositories?
+    answer: >-
+      Declare the policy once in a workspace manifest, check members, and propagate changes through reviewable
+      diffs.
+    nornyx_role: workspace-check detects divergence; --write updates matching member policy blocks.
+    mechanism:
+    - >-
+      Two member repos are created; `service-b` is missing the `human_approval_before_merge` rule on purpose.
+    - '`nornyx.workspace.yaml` declares the canonical policy once and lists its members.'
+    - >-
+      `nornyx workspace-check` exits non-zero on divergence. `--write` propagates the canonical block
+      into the members. The re-check then passes.
+    - The interesting part is `--write` producing a reviewable file diff rather than a silent remote push.
+    observe: One member intentionally diverges, the check fails, sync repairs it, and the check passes.
+    limit: >-
+      The workspace model is local/offline governance, not a hosted enterprise policy distribution service.
+    boundary:
+      nornyx:
+      - >-
+        Detects divergence between the canonical policy and member repositories, and can rewrite matching
+        blocks.
+      you:
+      - >-
+        Review and merge the resulting diffs. This is local/offline governance, not a hosted policy distribution
+        service.
+    standards:
+      iso42001: A.2/A.3 - organisational AI policy and defined roles across units.
+      nist: GOVERN - consistent policy across the portfolio.
+      eu_ai_act: Art. 17 (QMS) applied organisation-wide.
+    experiments:
+    - >-
+      Add a third member with an extra, stricter rule. Does `--write` treat 'stricter' as divergence?
+      Should it?
+    - Run `--write` and read the diff before committing. That review step is the control.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '12':
+    title: Scan an Untrusted Package Without Executing It
+    level: Intermediate
+    part: III
+    dir: lab_12_package_scan
+    script: run_lab12.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: Reading a package should not be the same act as running it.
+    question: How do we inspect an agent kit, plugin, or MCP bundle without triggering it?
+    answer: >-
+      Treat it as inert input: inventory, hash, and risk-surface the bytes before deciding whether it
+      may be used.
+    nornyx_role: nornyx package scan is local and non-executing.
+    mechanism:
+    - >-
+      The lab builds an 'untrusted-package' whose `plugin.py` writes a marker file at import time - a
+      stand-in for anything a package does when loaded.
+    - 'Variant A imports it with `importlib`. The marker appears: inspection by import is execution.'
+    - >-
+      Variant B runs `nornyx package scan` over the same directory. The marker does not reappear; reports
+      are written instead.
+    - 'Acceptance criterion: `not marker.exists()` after the scan.'
+    observe: Importing the demo plugin creates a side effect; scanning the same directory does not.
+    limit: A scan does not prove the package is safe, and a package may behave differently after installation.
+    boundary:
+      nornyx:
+      - Inventories, hashes, and risk-surfaces a directory as inert bytes, locally and without executing
+        it.
+      you:
+      - >-
+        Decide whether to use the package. A scan never proves safety, and installation can behave differently
+        from the tree you scanned.
+    standards:
+      owasp: LLM03 Supply Chain.
+      iso42001: A.10 - third-party and supplier relationships.
+      nist: MAP and MANAGE - third-party component risk.
+    experiments:
+    - Add a `setup.py` with side effects and scan again. Does the report surface it as a risk surface?
+    - Note that `pip install` runs build hooks. Which of the two variants does that resemble?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '13':
+    title: Compare Package Claims with Observed Evidence
+    level: Intermediate
+    part: III
+    dir: lab_13_claims_vs_evidence
+    script: run_lab13.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: A README is a marketing claim until an artifact contradicts it.
+    question: Should README claims such as docs-only or no-network be trusted?
+    answer: >-
+      No. Treat them as untrusted claims and compare them with observed files, hooks, endpoints, and hashes.
+    nornyx_role: The package scanner emits claim-vs-evidence reporting.
+    mechanism:
+    - >-
+      The demo package's README claims 'no network, no execution hooks' while the directory contains `postinstall.sh`
+      (curl) and `mcp.json` (a spawnable command).
+    - >-
+      `nornyx package scan` produces `claim_vs_evidence_report.json`, which sets the prose against the
+      observed files.
+    - >-
+      The lab asserts the report actually contains claim or mismatch language - it checks the tool did
+      the comparison, not just that it ran.
+    observe: The demo package claims no execution/network while containing a postinstall script and MCP
+      command.
+    limit: Static evidence cannot prove all runtime behavior.
+    boundary:
+      nornyx:
+      - Emits a claim-versus-evidence comparison over the observed tree.
+      you:
+      - Interpret it. Static evidence cannot characterise all runtime behaviour.
+    standards:
+      owasp: LLM03 Supply Chain.
+      iso42001: A.10 - supplier claims require verification.
+      nist: MAP - document assumptions and verify them.
+    experiments:
+    - >-
+      Delete `postinstall.sh` and re-scan. Does the claim now hold? Does 'no observed mismatch' mean 'safe'?
+    - >-
+      Write a package that is honest in prose and hostile in behaviour. Which of the two does the report
+      actually check?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '14':
+    title: 'Radar: Discover Governable Units'
+    level: Intermediate
+    part: III
+    dir: lab_14_radar
+    script: run_lab14.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: Discovery is the beginning of governance, not a substitute for it.
+    question: How can Nornyx help discover what should be governed in an unfamiliar repository?
+    answer: >-
+      Radar can surface candidate governable units and suggest a contract without approving or executing
+      them.
+    nornyx_role: nornyx package radar scans a repository and can emit a suggested .nyx.
+    mechanism:
+    - >-
+      A candidate repo is created with an agent module, an MCP server definition, and a `kubectl apply`
+      deploy script.
+    - '`nornyx package radar` writes a report of governable units and missing controls.'
+    - >-
+      `--suggest-contract` emits a starter `.nyx`. The lab prints it so you can read what the tool inferred.
+    - Nothing is approved and nothing is executed - radar only points.
+    observe: >-
+      A report and suggested contract are produced from a repo containing an agent, MCP definition, and
+      deploy script.
+    limit: Radar output is advisory and requires review.
+    boundary:
+      nornyx:
+      - Surfaces candidate governable units and missing controls, and can draft a contract.
+      you:
+      - Review and edit the draft. Radar output is advisory and cannot know your intent.
+    standards:
+      nist: MAP - inventory the AI components actually present.
+      iso42001: A.4/A.6 - know the AI systems in scope before you govern them.
+      eu_ai_act: Art. 11 - documentation begins with knowing what exists.
+    experiments:
+    - Run radar against one of your own repositories. Which units surprise you?
+    - Diff the suggested contract against what you would have written. The gap is your governance intent.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '15':
+    title: Register and Hash-Lock Existing Artifacts
+    level: Intermediate
+    part: III
+    dir: lab_15_register_lock
+    script: run_lab15.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    - source_repo
+    idea: Reviewing a filename is not reviewing a file.
+    question: How do we bring already-existing artifacts under governance?
+    answer: Register them as inert artifacts, bind their identity by hash, and validate the registered
+      package.
+    nornyx_role: >-
+      package register + validate creates portable governed metadata and source-drift checks when the
+      source remains available.
+    mechanism:
+    - >-
+      An existing artifact is registered with `nornyx package register`, which records hash-addressed
+      identity rather than copying trust.
+    - '`nornyx package validate` passes immediately after registration.'
+    - >-
+      The lab then edits the source artifact and re-validates. The exit code changes: source drift is
+      detectable.
+    - The registration is portable metadata; the source remains where it was.
+    observe: The package validates after registration; a later source edit becomes detectable.
+    limit: Registration does not install or execute the artifacts.
+    boundary:
+      nornyx:
+      - Makes artifact identity hash-addressable and detects source drift while the source is reachable.
+      you:
+      - Store and serve the artifacts. Registration installs nothing and executes nothing.
+    standards:
+      eu_ai_act: Art. 12 (record-keeping) - artifacts identified over time.
+      iso42001: A.6 - configuration and change control.
+      nist: MANAGE - detect unauthorised change.
+    experiments:
+    - >-
+      Restore the original bytes exactly and re-validate. Does it pass again? What does that tell you
+      about hash-based identity?
+    - Delete the source file and validate. Distinguish 'changed' from 'missing' in the output.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '16':
+    title: Import External SBOM and Secret-Scan Evidence
+    level: Intermediate
+    part: III
+    dir: lab_16_external_evidence
+    script: run_lab16.py
+    proof: side effect / artifact
+    requires:
+    - cli
+    idea: Nornyx normalises other people's evidence; it does not become their scanner.
+    question: Do we need to replace specialist scanners to use Nornyx?
+    answer: No. Specialist reports can be normalized into Nornyx evidence while remaining separate tools.
+    nornyx_role: package evidence import supports Syft-like SBOM and Gitleaks-like secret-scan evidence.
+    mechanism:
+    - >-
+      Two realistic third-party reports are written: a Syft-style SBOM and a Gitleaks-style secret finding.
+    - '`nornyx package evidence import syft|gitleaks` converts each into normalised evidence artifacts.'
+    - The lab lists the produced files so you can see the shape the rest of the system consumes.
+    - >-
+      The secret value in the fixture is `REDACTED-FIXTURE` - a reminder that evidence about secrets should
+      not itself carry secrets.
+    observe: Two local reports are normalized into external-evidence artifacts.
+    limit: Imported evidence inherits the limitations and truthfulness of its producer.
+    boundary:
+      nornyx:
+      - Normalises specialist reports into a common evidence shape.
+      you:
+      - Keep running the specialist tools. Imported evidence inherits its producer's limits and honesty.
+    standards:
+      owasp: LLM03 Supply Chain - SBOM as evidence.
+      iso42001: A.10 and A.6 - supplier evidence in the life cycle.
+      eu_ai_act: Art. 15 (cybersecurity) supported by scanner evidence.
+    experiments:
+    - >-
+      Import a genuine Syft SBOM from one of your projects. Does the normalised shape survive real-world
+      messiness?
+    - >-
+      Ask what happens if the scanner had a false negative. Which layer would catch it? (Nothing here
+      does.)
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '17':
+    title: Declare Identities and Capabilities
+    level: Advanced
+    part: IV
+    dir: lab_17_identity_capability
+    script: run_lab17.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: A role name is a string. Authority is a computed decision.
+    question: Is an agent name or framework role enough to prove what it may do?
+    answer: No. Identity and capability holdings must be explicit and evaluated against effective governance.
+    nornyx_role: >-
+      The lock-verified Authorizer evaluates CapabilityRequest values against identities, memberships,
+      direct holdings, and delegation.
+    mechanism:
+    - >-
+      `prepare_support_network()` runs the full design-time chain: `agentic-network generate`, then `lock`,
+      then `lock-check`, and only then constructs the `Authorizer` from the validated contract plus verified
+      lock.
+    - Two `CapabilityRequest` evaluations are made for the *same* capability from different identities.
+    - >-
+      `identity.refund_agent` is allowed - via delegation, which Lab 20 unpacks. `identity.policy_advisor`
+      is denied with `CAPABILITY_DENIED`.
+    - >-
+      The result is a typed `Decision` with an effect, a code, and a basis - not a boolean and not an
+      exception.
+    observe: >-
+      RefundAgent receives refund-proposal capability via delegation; PolicyAdvisor is denied the same
+      capability.
+    limit: The SPI does not authenticate the real process claiming an identity.
+    boundary:
+      nornyx:
+      - >-
+        Evaluates typed requests against identities, memberships, direct holdings, and delegations, at
+        a given decision time.
+      you:
+      - >-
+        Authenticate the process that claims to be `identity.refund_agent`. The SPI takes the claim at
+        face value.
+    standards:
+      nist: GOVERN and MANAGE - documented authority, evaluated rather than assumed.
+      iso42001: A.3 - roles and responsibilities made explicit.
+      eu_ai_act: Art. 14 (human oversight) - bounded, inspectable agent authority.
+    experiments:
+    - Print `allowed.basis` and `denied.basis`. The basis is why the decision went the way it did.
+    - Ask the authorizer about an identity that does not exist. Is 'unknown' the same as 'denied'?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '18':
+    title: Memberships and Trust Zones
+    level: Advanced
+    part: IV
+    dir: lab_18_membership_zones
+    script: run_lab18.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: A destination existing is not permission to go there.
+    question: Can an agent cross a boundary merely because the destination exists?
+    answer: No. Source membership, declared transition, gate semantics, and sometimes approval are required.
+    nornyx_role: ZoneCrossingRequest produces typed ALLOW/DENY/APPROVAL_REQUIRED decisions.
+    mechanism:
+    - >-
+      A `ZoneCrossingRequest` from `zone.support_internal` to `zone.customer_channel` returns `APPROVAL_REQUIRED`
+      - the transition is declared, but its gate demands a human.
+    - The same identity crossing *from* a zone it holds no membership in is denied outright.
+    - >-
+      Three distinct effects matter here: ALLOW, DENY, and APPROVAL_REQUIRED. The third is not a soft
+      deny; it is a blocked operation with a named path forward.
+    observe: >-
+      The declared external crossing requires approval; a crossing from a zone without membership is denied.
+    limit: A decision is cooperative unless a PEP/adapter actually enforces it.
+    boundary:
+      nornyx:
+      - Produces typed crossing decisions from membership, declared transitions, and gate semantics.
+      you:
+      - >-
+        Enforce the decision. Without a PEP or adapter actually calling this, the crossing is cooperative
+        advice.
+    standards:
+      nist: MANAGE - boundary controls between trust domains.
+      eu_ai_act: Art. 14 - human oversight at the boundary that matters.
+      iso42001: A.9 - controlled use of AI systems.
+    experiments:
+    - >-
+      Treat APPROVAL_REQUIRED as a deny in your PEP, then as an allow. Only one of those is a defensible
+      reading.
+    - >-
+      Find the declared transition in `support_network.nyx` and change its gate. Regenerate, re-lock,
+      re-evaluate.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '19':
+    title: Control Data Sharing Across Zones
+    level: Advanced
+    part: IV
+    dir: lab_19_data_sharing
+    script: run_lab19.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: Being allowed to read something is not being allowed to forward it.
+    question: Can an authorized agent share any data it can read?
+    answer: No. Sharing has its own allowlists, and sensitive categories are never shareable.
+    nornyx_role: DataShareRequest evaluates categories against trust-zone allowlists and the closed sensitive
+      set.
+    mechanism:
+    - >-
+      A `DataShareRequest` carrying the `declared_policy` category between two identities in the same
+      internal zone is allowed.
+    - >-
+      The same share carrying the `tokens` category is denied with code `SENSITIVE_SHARING` - a closed
+      set of categories is never shareable, regardless of zone allowlists.
+    - >-
+      Note the request shape: source identity, target identity, categories, source zone, target zone.
+      Sharing is modelled as its own action, not as a side effect of reading.
+    observe: declared_policy is allowed internally; tokens is denied with SENSITIVE_SHARING.
+    limit: Classification labels are producer assertions; Nornyx does not inspect every payload semantically.
+    boundary:
+      nornyx:
+      - Evaluates declared categories against zone allowlists and the closed sensitive set.
+      you:
+      - Classify the payload truthfully. Nornyx trusts your category labels; it does not inspect the bytes.
+    standards:
+      owasp: LLM02 Sensitive Information Disclosure.
+      eu_ai_act: Art. 10 (data governance); GDPR purpose limitation in spirit.
+      iso42001: A.7 - data controls across the AI life cycle.
+    experiments:
+    - >-
+      Mislabel a token payload as `declared_policy`. It is allowed. Now you know where the trust boundary
+      really sits.
+    - Try a cross-zone share of an allowlisted category. Does the zone pair change the answer?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '20':
+    title: Bounded Delegation
+    level: Advanced
+    part: IV
+    dir: lab_20_delegation
+    script: run_lab20.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: Delegation is a bounded, dated, revocable grant - not inheritance.
+    question: How can one agent temporarily grant another a bounded capability?
+    answer: >-
+      Use an explicit delegation with purpose, scope, validity window, depth, gates, evidence, and onward-delegation
+      rules.
+    nornyx_role: >-
+      DelegationRequest validates the delegation; CapabilityRequest exposes delegation as the decision
+      basis.
+    mechanism:
+    - >-
+      `DelegationRequest('delegation.refund_proposal')` validates the delegation itself: purpose, scope,
+      validity window, depth, gates, evidence, onward-delegation rules.
+    - >-
+      The follow-up `CapabilityRequest` for the delegated capability is allowed, and `decision.basis`
+      names the delegation as the reason.
+    - >-
+      The lab asserts `any(b.kind == 'delegation' for b in ...basis)` - the point is not that it was allowed,
+      but that the reason is inspectable.
+    observe: The canonical refund delegation is ALLOW and its capability decision names the delegation
+      basis.
+    limit: Delegation is not process identity authentication or unrestricted role inheritance.
+    boundary:
+      nornyx:
+      - Validates the delegation and exposes it as the decision basis.
+      you:
+      - >-
+        Authenticate the delegate. Delegation is not process identity, and it is not blanket role inheritance.
+    standards:
+      nist: GOVERN - documented, time-bound authority.
+      iso42001: A.3 - accountability that survives handover.
+      eu_ai_act: Art. 14 and Art. 26 - bounded autonomy under deployer control.
+    experiments:
+    - Print the full basis chain. Can you reconstruct the authority story from it alone?
+    - Look up the delegation's depth setting. What stops the delegate from delegating onward?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '21':
+    title: Handoff Transfers Responsibility, Not Authority
+    level: Advanced
+    part: IV
+    dir: lab_21_handoff
+    script: run_lab21.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: Passing the work does not pass the permission.
+    question: Does handing a task to another agent transfer the sender's authority?
+    answer: No. The target must independently possess every capability required by the handoff.
+    nornyx_role: HandoffRequest validates the declared handoff and checks target authority.
+    mechanism:
+    - '`HandoffRequest(''handoff.high_value_escalation'')` validates the declared handoff itself.'
+    - '`identity.escalation_agent` is allowed the escalation capability because it independently holds
+      it.'
+    - >-
+      `identity.refund_agent` is still denied that capability - the existence of a handoff granted it
+      nothing.
+    - 'Three evaluations, one lesson: responsibility moves, authority does not.'
+    observe: >-
+      The escalation agent holds the escalation capability; the refund agent does not gain it merely because
+      handoffs exist.
+    limit: >-
+      The SPI authorizes declared handoff semantics; frameworks need their own stable interception surface.
+    boundary:
+      nornyx:
+      - Validates declared handoff semantics and checks the target's own authority.
+      you:
+      - >-
+        Give the framework a stable interception point. Most agent frameworks hand off with a function
+        call and no seam.
+    standards:
+      nist: GOVERN - accountability across transfers.
+      iso42001: A.3 - defined responsibilities.
+      eu_ai_act: Art. 14 - oversight must survive the handoff.
+    experiments:
+    - >-
+      Remove the escalation capability from the target identity, regenerate, re-lock. Does the handoff
+      still validate while the capability fails?
+    - >-
+      Distinguish, in one sentence each, delegation (Lab 20) from handoff. Most incident reports blur
+      them.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '22':
+    title: 'Human Approval: Role, Action, Evidence, Revision, and Time'
+    level: Advanced
+    part: IV
+    dir: lab_22_human_approval
+    script: run_lab22.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: An approval is a composite claim, and every part of it is checkable.
+    question: What makes an approval valid rather than just a yes/no flag?
+    answer: >-
+      The approver must be human, eligible, within time, bound to the exact action/revision, and reference
+      required evidence.
+    nornyx_role: >-
+      ApprovalAssertion + ApprovalRequest and ZoneCrossingRequest implement the composed approval semantics.
+    mechanism:
+    - >-
+      `ApprovalAssertion` carries approver ref, actor type, role, action ref, subject revision, issued/expiry
+      times, and required evidence refs.
+    - >-
+      An assertion with `claimed_actor_type='ai_tool'` is rejected with `APPROVAL_NON_HUMAN` - an AI cannot
+      approve its own action.
+    - >-
+      The equivalent human assertion is accepted, and supplying it turns the Lab 18 external crossing
+      from APPROVAL_REQUIRED into ALLOW.
+    - >-
+      Note what is validated: role eligibility, action binding, revision binding, time window, evidence
+      references. Miss any one and the approval is not valid.
+    - >-
+      Action scope is checked first, and it is context-dependent. A bare `ApprovalRequest` is checked
+      against the requirement's own action scope (`approve_agentic_network_contract`); the same assertion
+      inside a zone crossing is checked against that gate's action classes (`external_share`). Pass the
+      wrong one and you get `APPROVAL_ACTION_MISMATCH` before the approver is even looked at - which is
+      why the lab builds two assertions that differ only in `action_ref`.
+    observe: AI approval is rejected; a valid human approval permits the governed external crossing.
+    limit: Nornyx validates a supplied assertion; it does not authenticate the human or operate an approval
+      UI.
+    boundary:
+      nornyx:
+      - Validates the structure and binding of a supplied approval assertion.
+      you:
+      - >-
+        Authenticate the human and run the approval UI. Nornyx cannot tell a real signature from a well-formed
+        string.
+    standards:
+      eu_ai_act: Art. 14 (human oversight) - the closest thing in this course to the Article's intent.
+      iso42001: A.9 - human involvement in AI system use.
+      nist: GOVERN and MANAGE - documented human decision points.
+    experiments:
+    - Shift `decision_at` past `expires_at` and re-evaluate. Expiry is not decoration.
+    - Change `subject_revision` to a different commit. An approval for other code is not an approval.
+    - Drop one entry from `evidence_refs`. Which code comes back?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '23':
+    title: Revocation and Temporal Validity
+    level: Advanced
+    part: IV
+    dir: lab_23_revocation_time
+    script: run_lab23.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: Authority is evaluated at a moment in time, and the moment is an input.
+    question: Can authority that was once valid remain valid forever?
+    answer: >-
+      No. Identities, memberships, delegations, handoffs, approvals, and revocations are evaluated at
+      decision_at.
+    nornyx_role: >-
+      The lab adds a schema-valid revocation targeting the canonical delegation, regenerates/locks, then
+      reevaluates.
+    mechanism:
+    - >-
+      The lab edits the canonical contract in a disposable copy, appending a schema-valid revocation targeting
+      `delegation.refund_proposal`.
+    - >-
+      Adding the revocation alone is not enough, and Nornyx refuses to generate until the rest follows.
+      A delegation that is revoked cannot still declare `status: active` (`AN_DELEGATION_REVOKED`), and a
+      `delegates_to` relation cannot go on asserting it (`AN_RELATION_CONTRADICTORY`). Withdrawing authority
+      means retiring everything that asserted it - the contract has to stay internally consistent.
+    - >-
+      It then regenerates and re-locks - a governance change must flow through the same design-time chain
+      as anything else.
+    - Evaluating the delegation at `AS_OF` now returns `DELEGATION_INACTIVE`.
+    - >-
+      Compare with Lab 20: identical request, identical code, different contract state and therefore a
+      different answer.
+    observe: The previously valid delegation becomes DELEGATION_INACTIVE.
+    limit: A real governance change should also follow the project's revision and re-approval discipline.
+    boundary:
+      nornyx:
+      - >-
+        Evaluates identities, memberships, delegations, handoffs, approvals, and revocations against `decision_at`.
+      you:
+      - >-
+        Follow revision and re-approval discipline for a real revocation. Editing YAML in a script is
+        a teaching shortcut.
+    standards:
+      nist: MANAGE - respond to changed risk, including withdrawal of authority.
+      iso42001: A.6 - controlled change.
+      eu_ai_act: Art. 26 (deployer obligations) and Art. 72 (post-market monitoring).
+    experiments:
+    - >-
+      Set `effective_at` later than `AS_OF`. The delegation should be live again - revocation is dated,
+      not retroactive.
+    - How would you prove, after an incident, what the authority state was at 14:05 last Tuesday?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '24':
+    title: Generate Agentic Controls and Verify the Network Lock
+    level: Advanced
+    part: V
+    dir: lab_24_agentic_lock
+    script: run_lab24.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    idea: A decision is only trustworthy if you know exactly which contract produced it.
+    question: How do runtime decisions know they are using the exact reviewed contract?
+    answer: Load only from a validated contract plus a verified content-addressed network lock.
+    nornyx_role: agentic-network generate/lock/lock-check binds deterministic artifacts and contract content.
+    mechanism:
+    - >-
+      `generate` produces deterministic control artifacts; `lock` binds the contract content and those
+      artifacts into a content-addressed lock; `lock-check` verifies the triple still agrees.
+    - The lab then changes a single descriptive phrase in the contract - not a rule, just prose.
+    - >-
+      `lock-check` fails anyway. The lock binds bytes, not intent, and that is precisely what makes it
+      useful.
+    - Every `Authorizer` in Labs 17-33 is constructed only after this check passes.
+    - >-
+      Note the `--as-of` on the opening `nornyx check`. The canonical fixture's approvals and evidence carry
+      real expiry dates, so validating it against today reports `APPROVAL_EXPIRED` and `EVIDENCE_STALE` -
+      correctly. Governance validation is time-relative, which is why every dated command in this course
+      carries the same pinned timestamp.
+    observe: The lock passes before an edit and fails after contract drift.
+    limit: The lock binds bytes and revision state; it does not attest live execution.
+    boundary:
+      nornyx:
+      - Binds the exact contract revision and its deterministic artifacts, and detects any drift.
+      you:
+      - Understand that the lock says nothing about live execution. It is a design-time integrity control.
+    standards:
+      eu_ai_act: Art. 11/Annex IV and Art. 12 - identified, versioned technical documentation.
+      iso42001: A.6 - configuration control.
+      nist: MANAGE - integrity of deployed controls.
+    experiments:
+    - >-
+      Re-run `lock` after the edit and then `lock-check`. Green again. Who is supposed to notice that
+      a human re-locked a changed contract?
+    - Modify a generated artifact instead of the contract. Does the lock catch that too?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '25':
+    title: Framework-Neutral Authorization SPI
+    level: Advanced
+    part: V
+    dir: lab_25_authorization_spi
+    script: run_lab25.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: The SPI answers a question. It never performs an action.
+    question: How does application code ask Nornyx a runtime authorization question?
+    answer: >-
+      Construct a typed request, evaluate it through a lock-verified Authorizer, then let a PEP decide
+      whether to execute.
+    nornyx_role: >-
+      The public nornyx.agentic SPI exposes load_authorizer, typed requests, Decision, EvaluationContext,
+      and EvidenceRecorder.
+    mechanism:
+    - >-
+      Three evaluations show the decision space: an allowed capability, a denied one, and a third that
+      fails with `REVISION_MISMATCH` because the observed subject revision does not match the contract's.
+    - >-
+      `EvidenceRecorder` then records the allowed decision and a separate `tool_invoked` observation,
+      and `validate()` reports on the stream.
+    - >-
+      Decision and observation are deliberately different event kinds: one is what the authorizer said,
+      the other is what someone claims happened.
+    - Nothing in this lab executes a business action - which is why the SPI is safe to call anywhere.
+    observe: >-
+      Allowed, denied, and revision-mismatch decisions are demonstrated and a runtime-event stream validates
+      locally.
+    limit: The Authorizer executes no tool and authenticates no caller.
+    boundary:
+      nornyx:
+      - Deterministic, PDP-like typed decisions plus a standard evidence event stream.
+      you:
+      - Be the PEP. The Authorizer runs no tool and authenticates no caller.
+    standards:
+      nist: MANAGE and MEASURE - decisions and observations both recorded.
+      eu_ai_act: Art. 12 (record-keeping/logging).
+      iso42001: A.6/A.9 - operation and monitoring.
+    experiments:
+    - >-
+      Record an observation for a capability that was denied. The recorder accepts it. Validation is about
+      structure, not honesty.
+    - >-
+      Open `runtime_events.json` and find the contract digest, lock digest, and subject revision on each
+      event.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '26':
+    title: 'CrewAI: Govern a Synchronous Tool'
+    level: Hero
+    part: V
+    dir: lab_26_crewai
+    script: run_lab26.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    - adapters
+    - crewai
+    idea: Wrapping the tool is what makes the framework governable.
+    question: >-
+      Can the same CrewAI task be run with and without Nornyx and prove the denied business callable did
+      not execute?
+    answer: Yes, on the supported synchronous wrapped tool surface.
+    nornyx_role: >-
+      The supported adapter wraps CrewAI BaseTool._run and gates the business callable through the core
+      SPI before execution.
+    mechanism:
+    - >-
+      A `DeterministicLLM` replaces the model so the crew is fully offline and reproducible: turn one
+      always emits an Action for the tool, turn two finishes.
+    - >-
+      Variant A runs a plain `BaseTool` through the real CrewAI executor. The ledger records one `business_action_executed`.
+    - >-
+      Variant B wraps the *same* callable with `make_governed_tool` and a `SurfaceBinding` naming the
+      surface, identity, and capability. `identity.policy_advisor` lacks `propose_refund_under_limit`,
+      so the tool is denied inside the native executor.
+    - >-
+      Acceptance criterion: `ledger.count('business_action_executed') == 0`. The callable did not run
+      - measured, not asserted rhetorically.
+    observe: >-
+      Plain CrewAI executes the callable once; the governed PolicyAdvisor tool request is denied and ledger
+      executions remain zero.
+    limit: >-
+      Coverage is synchronous tool invocation only; async, agent/task interception, and direct bypass
+      are outside declared coverage.
+    boundary:
+      nornyx:
+      - The supported adapter gates `BaseTool._run` through the SPI before the business callable is reached.
+      you:
+      - >-
+        Wrap every surface you care about. Async tools, agent/task interception, and direct Python calls
+        are outside declared coverage.
+    standards:
+      owasp: LLM06 Excessive Agency - enforcement at the tool boundary.
+      eu_ai_act: Art. 14 and Art. 15.
+      nist: MANAGE - controls applied where the action happens.
+    experiments:
+    - >-
+      Change the binding's identity to `identity.refund_agent` and re-run. It should execute - and the
+      ledger should say 1.
+    - Call the underlying `business_action()` directly after wrapping. Nothing stops you. That is Lab
+      30.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '27':
+    title: 'LangGraph: Govern Synchronous StateGraph Nodes'
+    level: Hero
+    part: V
+    dir: lab_27_langgraph
+    script: run_lab27.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    - adapters
+    - langgraph
+    idea: A governed node is an ordinary node that asks first.
+    question: Can Nornyx govern a real LangGraph node including occurrence identity?
+    answer: Yes, for supported synchronous StateGraph nodes explicitly wrapped with the adapter.
+    nornyx_role: make_governed_node maps public Runtime.execution_info to Nornyx occurrence/attempt state.
+    mechanism:
+    - >-
+      The same `business_node` is compiled into two `StateGraph`s. The unwrapped one increments state
+      and records a `node_executed` row.
+    - >-
+      The governed one is produced by `make_governed_node` with a `SurfaceBinding` for `node.refund`,
+      and is denied before the callable runs.
+    - >-
+      `EvidenceRecorder.for_occurrences` is used here because graphs loop and retry - occurrence identity
+      is set up in advance for Lab 29.
+    - The adapter reads LangGraph's public `Runtime.execution_info`; it does not monkey-patch internals.
+    observe: The plain node executes; the governed unauthorized node is denied before the callable runs.
+    limit: >-
+      Async nodes, remote execution, graph topology, and implicit subgraph/ToolNode internals are not
+      automatically covered.
+    boundary:
+      nornyx:
+      - >-
+        Governs explicitly wrapped synchronous StateGraph nodes and maps public execution metadata to
+        occurrence state.
+      you:
+      - >-
+        Wrap what matters. Async nodes, remote execution, graph topology, and subgraph/ToolNode internals
+        are not automatically covered.
+    standards:
+      owasp: LLM06 Excessive Agency.
+      nist: MANAGE - enforcement inside the orchestration layer.
+      eu_ai_act: Art. 14 and Art. 15.
+    experiments:
+    - >-
+      Add a second node that is not wrapped and let it call the same business function. Count the ledger
+      rows.
+    - >-
+      Add a conditional edge that loops the governed node twice. Lab 29 explains why that needs occurrence
+      identity.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '28':
+    title: Validate Runtime-Event Evidence
+    level: Hero
+    part: V
+    dir: lab_28_runtime_evidence
+    script: run_lab28.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: Validation proves the records fit the contract. It does not prove the records are true.
+    question: >-
+      After an action runs, how do we prove the supplied event stream belongs to the exact governance
+      state?
+    answer: >-
+      Bind every event to network, contract digest, lock digest, and subject revision, then validate the
+      supplied stream.
+    nornyx_role: >-
+      EvidenceRecorder emits standardized events and evidence-validate checks the exact contract/lock/revision.
+    mechanism:
+    - >-
+      A decision and a matching `tool_invoked` observation are recorded, then written to `runtime_events.json`.
+    - '`recorder.validate()` checks the stream in-process.'
+    - >-
+      `nornyx agentic-network evidence-validate --strict` re-checks the supplied file against the exact
+      contract, lock, and subject revision from the outside - the same thing an auditor's machine would
+      do.
+    - Both must agree. The lab asserts the CLI exits zero.
+    observe: >-
+      The programmatic report and CLI validation pass for a correctly ordered allowed capability/tool
+      observation.
+    limit: Conformance of supplied records is not runtime truth or distributed causal proof.
+    boundary:
+      nornyx:
+      - >-
+        Checks that supplied records bind to the exact contract digest, lock digest, and revision, in
+        a valid order.
+      you:
+      - Produce honest records. Conformance is not runtime truth and not distributed causal proof.
+    standards:
+      eu_ai_act: Art. 12 (record-keeping) and Art. 19 (log retention by providers).
+      iso42001: A.6/A.9 - monitoring and documented information.
+      nist: MEASURE and MANAGE - evidence that survives review.
+    experiments:
+    - Hand-edit one field in `runtime_events.json` and re-run the CLI. Which fields are load-bearing?
+    - >-
+      Validate the stream against a *different* lock. This is the check that makes evidence non-transferable
+      between contract versions.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '29':
+    title: Occurrences, Retries, Loops, Parallel Branches, and Resume
+    level: Hero
+    part: V
+    dir: lab_29_occurrences_resume
+    script: run_lab29.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: A loop is not a replay, and a resume is not a restart.
+    question: How do we avoid treating legitimate repeated work as replay?
+    answer: >-
+      Give each logical operation/occurrence/attempt explicit identity and resume from a validated cumulative
+      prefix.
+    nornyx_role: >-
+      Runtime-events 1.1 explicit mode and EvidenceRecorder.for_occurrences/resume model repeated execution.
+    mechanism:
+    - '`RuntimeOccurrence(node, occurrence_id, attempt)` gives each logical execution an explicit identity.'
+    - Two occurrences of the same node - `visit-001` and `visit-002` - are recorded and both validate.
+    - >-
+      `EvidenceRecorder.resume()` reconstructs a recorder from a previously validated stream and appends
+      to it; the printed event counts show cumulative growth.
+    - Without occurrence identity, the second visit is indistinguishable from a replayed first visit.
+    observe: Two distinct occurrences validate and the resumed stream grows cumulatively.
+    limit: Differential chunks and multi-producer merging are not supported by this recorder model.
+    boundary:
+      nornyx:
+      - Models repeated execution explicitly and validates a cumulative stream across resumes.
+      you:
+      - >-
+        Supply stable occurrence identities. Differential chunks and multi-producer merging are not supported
+        by this recorder model.
+    standards:
+      eu_ai_act: Art. 12 - logs that stay coherent across retries.
+      nist: MEASURE - repeatable, interpretable telemetry.
+      iso42001: A.6 - operational records.
+    experiments:
+    - >-
+      Reuse `visit-001` for the second occurrence. What does validation say, and is that the behaviour
+      you want?
+    - >-
+      Bump `attempt` instead of the occurrence id. Model a retry versus a fresh visit and say which is
+      which.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '30':
+    title: Negative Controls, Bypass, and Runtime Conformance
+    level: Hero
+    part: V
+    dir: lab_30_conformance_bypass
+    script: run_lab30.py
+    proof: typed decision / evidence
+    requires:
+    - adapters
+    idea: Coverage is a claim about surfaces, and the honest way to state it is to demonstrate the gap.
+    question: Does adapter coverage mean the whole application is governed?
+    answer: >-
+      No. Cooperative Tier 2 covers declared wrapped surfaces only; bypass must remain visible as a negative
+      control.
+    nornyx_role: >-
+      The conformance kit executes real supported adapter paths and records declared coverage versus observed
+      behavior.
+    mechanism:
+    - >-
+      `underlying_action()` is called directly, with no adapter anywhere near it. The ledger records the
+      bypass. This is a *negative control*: the lab proves the limit rather than hiding it.
+    - >-
+      The adapter conformance kit is then run as a separate process, requiring both crewai and langgraph,
+      writing a JSON report of declared coverage versus observed behaviour.
+    - Read the report's coverage section as the honest scope statement for Labs 26 and 27.
+    observe: A direct underlying function call executes outside the adapter; conformance is run separately.
+    limit: Tier 3 independent runtime assurance requires an external enforcement/attestation system.
+    boundary:
+      nornyx:
+      - >-
+        Cooperative Tier-2 enforcement on declared wrapped surfaces, with a conformance kit that states
+        the coverage.
+      you:
+      - >-
+        Everything else. Tier-3 independent runtime assurance needs an external enforcement or attestation
+        system Nornyx does not provide.
+    standards:
+      nist: MEASURE - measure and publish the limits of your controls.
+      eu_ai_act: Art. 9 (risk management) - residual risk must be stated, not assumed away.
+      iso42001: A.5 - AI system impact assessment includes what is not covered.
+    experiments:
+    - >-
+      Write down the sentence you would put in an audit report about what Labs 26 and 27 prove. Then check
+      it against the conformance JSON.
+    - List three surfaces in your own stack that are currently unwrapped.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '31':
+    title: OpenID AuthZEN Interoperability
+    level: Hero
+    part: VI
+    dir: lab_31_authzen
+    script: run_lab31.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: Speak a standard at the boundary; keep your meaning at home.
+    question: Can Nornyx exchange an authorization decision in a standard shape without becoming a hosted
+      PDP?
+    answer: >-
+      Yes. Its current public AuthZEN bridge maps Nornyx CapabilityRequest/Decision to OpenID AuthZEN
+      Authorization API 1.0 shapes locally.
+    nornyx_role: >-
+      nornyx.agentic.authzen is a codec/local evaluation bridge: no HTTP server/client, caller auth, policy
+      distribution, or PEP ownership.
+    mechanism:
+    - The lab first prints a made-up vendor-specific payload to show what non-interoperability looks like.
+    - >-
+      `capability_request_to_authzen()` maps a Nornyx `CapabilityRequest` into an OpenID AuthZEN Authorization
+      API 1.0 request shape.
+    - >-
+      `evaluate_authzen_capability()` evaluates it locally through the same Authorizer and returns an
+      AuthZEN-shaped decision.
+    - >-
+      Compare the two JSON blobs: the Nornyx context survives the round trip, and the boolean is the interoperable
+      part.
+    observe: >-
+      The Nornyx capability request becomes an AuthZEN request and evaluates to an AuthZEN boolean decision
+      with Nornyx context preserved.
+    limit: >-
+      The Nornyx mapping profile is project-defined; this is not a claim of a hosted AuthZEN service or
+      Tier-3 enforcement.
+    boundary:
+      nornyx:
+      - A local codec and evaluation bridge between its typed requests and AuthZEN 1.0 shapes.
+      you:
+      - >-
+        Everything a PDP service is: HTTP, caller authentication, policy distribution, availability. None
+        of that is here.
+    standards:
+      nist: GOVERN - interoperability reduces lock-in risk.
+      iso42001: A.10 - third-party integration on standard interfaces.
+    experiments:
+    - >-
+      Send the AuthZEN request shape to a different PDP. What is lost - and is what is lost the part you
+      cared about?
+    - Map a `ZoneCrossingRequest` yourself. Which Nornyx semantics have no natural AuthZEN home?
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '32':
+    title: Hyperscaler-Neutral Governance Strategy
+    level: Hero
+    part: VI
+    dir: lab_32_hyperscaler_neutral
+    script: run_lab32.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: Meaning in Nornyx, exchange at the boundary, enforcement in the PEP.
+    question: >-
+      How should Nornyx integrate with cloud gateways, IAM, agents, MCPs, and other PEPs without becoming
+      provider-specific?
+    answer: >-
+      Keep governance meaning and evidence portable, use a standard exchange at the boundary, and let
+      the chosen PEP/runtime enforce.
+    nornyx_role: The code builds a tiny PEP around the AuthZEN exchange to demonstrate the architectural
+      split.
+    mechanism:
+    - >-
+      `PortablePEP` is eleven lines: evaluate, refuse unless the decision is true, otherwise call the
+      action. That is the entire shape of a policy enforcement point.
+    - >-
+      An allowed request executes the business action once. A denied request raises before it, and the
+      ledger count stays at 1.
+    - >-
+      The same PEP role could be filled by a cloud API gateway, a service mesh sidecar, or a framework
+      adapter. The architecture does not change.
+    observe: An allowed portable request executes once; a denied request leaves the side-effect count
+      unchanged.
+    limit: >-
+      The sample PEP is training code. Nornyx Core does not own hyperscaler gateway deployment, IAM, sandboxing,
+      or telemetry.
+    boundary:
+      nornyx:
+      - Portable governance meaning and portable evidence, with a standard exchange shape.
+      you:
+      - Own the PEP, the gateway, IAM, sandboxing, and telemetry. This sample PEP is training code.
+    standards:
+      nist: GOVERN and MANAGE - avoid vendor-coupled control logic.
+      iso42001: A.10 - portability across suppliers.
+      eu_ai_act: Art. 26 - deployer obligations do not move to the cloud vendor.
+    experiments:
+    - Replace the lambda with a call to a mock HTTP PDP. The lab should behave identically.
+    - >-
+      Name which of your production components is the PEP today. If the answer is 'none', that is the
+      finding.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+  '33':
+    title: 'Capstone: Build the Governed Acme AI Service Platform'
+    level: Hero
+    part: VI
+    dir: lab_33_capstone
+    script: run_lab33.py
+    proof: typed decision / evidence
+    requires:
+    - cli
+    - source_repo
+    - spi
+    idea: Every layer proves one thing, and an honest system never borrows proof from a neighbour.
+    question: What does an end-to-end governed agentic application look like when all layers are kept
+      honest?
+    answer: >-
+      It separates design-time contract/lock, typed authorization, bounded delegation, sharing controls,
+      human approval, business execution, and evidence validation.
+    nornyx_role: >-
+      The capstone uses the canonical support network and the public SPI, records real business-side-effect
+      markers, and validates the resulting evidence against the lock.
+    mechanism:
+    - 'Step 1 establishes the design-time chain: contract, generated controls, verified lock.'
+    - >-
+      Steps 2-3 show direct capability and delegated capability, and record a real business side effect
+      for the proposal.
+    - Step 4 contrasts an allowed internal share with a denied `tokens` share.
+    - >-
+      Step 5 shows the external crossing blocked at APPROVAL_REQUIRED, then allowed once a valid human
+      approval assertion is supplied - and only then is `customer_response_sent` recorded.
+    - >-
+      Steps 6-7 record a contract-bound evidence stream and validate it from the CLI against the exact
+      lock.
+    - >-
+      The business ledger printed at the end is the whole argument: two side effects, each traceable to
+      a decision that permitted it.
+    observe: >-
+      Classification is allowed, refund proposal is delegated, token sharing is denied, external sharing
+      pauses for human approval, and evidence validates.
+    limit: >-
+      The capstone remains cooperative Tier 2 and local/offline; production identity, independent enforcement,
+      deployment, and runtime attestation are outside Nornyx Core.
+    boundary:
+      nornyx:
+      - >-
+        Design-time contract and lock, typed authorization, approval assertion validation, evidence validation.
+      you:
+      - >-
+        Identity, enforcement, deployment, and runtime attestation. The capstone is cooperative Tier 2
+        and fully local.
+    standards:
+      eu_ai_act: Arts. 9, 12, 14, 15, 17, 26 all appear somewhere in this single script.
+      nist: GOVERN, MAP, MEASURE, MANAGE - one pass through the full cycle.
+      iso42001: A.3, A.6, A.7, A.9 - roles, life cycle, data, and use.
+      owasp: LLM01, LLM02, LLM06 mitigations all appear as distinct controls.
+    experiments:
+    - >-
+      Remove the human approval from step 5b. Confirm `customer_response_sent` drops to zero. That single
+      number is the capstone's thesis.
+    - >-
+      Write the audit paragraph: what did this run prove, and what did it not prove? Compare it against
+      the assurance matrix.
+    - >-
+      Re-run every lab with `python labs.py run all` and read the report. That report is the artifact
+      you would show a reviewer.
+    knowledge_check:
+    - Which line or Nornyx command is the actual governance decision/check in this lab?
+    - Which line performs the business side effect or model/tool execution?
+    - What evidence would still be needed before making a stronger production claim?
+    - >-
+      Can you explain why a model response, an agent action, an authorization decision, and evidence validation
+      are four different claims?
+    - Can you show a denied business callable with a side-effect count of zero?
+    - Can you show which .nyx revision and lock a decision/evidence stream belongs to?
+    - >-
+      Can you distinguish direct capability, delegated capability, handoff responsibility, and human approval?
+    - Can you name the adapter surfaces that are wrapped and the ones that are unsupported/unwrapped?
+    - Can you explain why AuthZEN interoperability does not make Nornyx a hosted enterprise PDP service?
+    - Can you state exactly what would be needed for Tier-3 independent runtime assurance?

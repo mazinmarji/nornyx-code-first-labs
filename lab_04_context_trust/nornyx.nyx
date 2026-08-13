@@ -1,0 +1,48 @@
+nornyx: "0.1"
+project:
+  name: AcmePricingService
+contexts:
+  - name: RepoContext
+    include: ["src/**/*.py", "tests/**/*.py", "docs/**/*.md"]
+    authority: ["docs/SECURITY.md"]
+    taint:
+      repo: trusted_repo_file
+      user_prompt: untrusted
+      external_web: untrusted
+skills:
+  - name: PatchBuilder
+    purpose: "Produce a small scoped code patch."
+    input: [RepoContext]
+    output: [Patch]
+  - name: TestRepair
+    purpose: "Repair or extend tests for the changed code."
+    input: [Patch]
+    output: [TestResult]
+  - name: EvidencePack
+    purpose: "Pack the harness run into an evidence record."
+    input: [TestResult]
+    output: [EvidenceManifest]
+policies:
+  - name: SafeEditPolicy
+    rules:
+      - deny secrets_to_llm
+      - require tests_if_code_changed
+      - require evidence_if_harness_completed
+agents:
+  - name: Builder
+    role: "Implement small scoped patches."
+    skills: [PatchBuilder, TestRepair, EvidencePack]
+    policy: SafeEditPolicy
+harnesses:
+  - name: DevHarness
+    context: RepoContext
+    flow:
+      - agent: Builder
+        action: implement
+      - tool: tests
+        action: run
+      - evidence: DevEvidence
+        action: pack
+    gate:
+      - require: tests.pass
+      - require: human_approval_before_merge

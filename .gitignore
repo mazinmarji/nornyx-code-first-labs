@@ -1,0 +1,24 @@
+# Source manuscript - not distributed with the public repo.
+Nornyx_By_Example_Code_First_Beginner_to_Hero_Training.docx
+Nornyx_By_Example_Code_First_Beginner_to_Hero_Training.pdf
+
+# Disposable lab output. Every lab recreates what it needs.
+_work/
+
+# Interactive notebooks are generated user workspaces: regenerate with
+# `python labs.py notebooks` (or `python labs.py gui` / `python labs.py marimo`).
+*.ipynb
+.ipynb_checkpoints/
+.jupyter/
+lab_*/lab*_mo.py
+START_HERE_MO.py
+__marimo__/
+
+# Built by tools/bootstrap.py.
+.venv/
+.nornyx-source/
+labs.config.json
+
+__pycache__/
+*.py[cod]
+.pytest_cache/

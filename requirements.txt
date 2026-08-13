@@ -1,0 +1,15 @@
+# Do not install this file by hand - run `python tools/bootstrap.py` instead.
+# Nornyx core and the adapter package must come from the pinned source checkout
+# (baseline commit 9a652377d394e4a13faf70f7d5b41dfb43a037af), which this file
+# cannot express. The bootstrap installs them from .nornyx-source/.
+#
+# What remains here is what pip can pin on its own:
+pytest>=8
+PyYAML>=6
+# Source-compatible framework versions required by nornyx-agentic-adapters 0.3.x:
+crewai==1.15.4
+langgraph==1.2.2
+# Optional interactive editions - installed on demand by `python labs.py gui`
+# and `python labs.py marimo`; uncomment to pre-install:
+# jupyterlab
+# marimo
